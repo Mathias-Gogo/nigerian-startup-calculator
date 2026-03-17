@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nigerian Startup Cost Estimator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --green: #0f5132;
+            --green-mid: #157347;
+            --green-soft: #d1fae5;
+            --green-pale: #f0fdf4;
+            --ink: #0a0a0a;
+            --ink-soft: #374151;
+            --gray-600: #6b7280;
+            --gray-400: #9ca3af;
+            --gray-200: #e5e7eb;
+            --gray-100: #f3f4f6;
+            --gray-50: #f9fafb;
+            --white: #ffffff;
+            --danger: #b91c1c;
+            --gold: #92400e;
+            --gold-soft: #fef3c7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--gray-100);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        /* LAYOUT */
+        .app {
+            display: grid;
+            grid-template-columns: 460px 1fr;
+            min-height: 100vh;
+        }
+
+        /* FORM PANEL */
+        .form-panel {
+            background: var(--white);
+            border-right: 1px solid var(--gray-200);
+            overflow-y: auto;
+            padding: 40px 32px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .form-panel-header {
+            margin-bottom: 28px;
+        }
+
+        .form-panel-header h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        .form-panel-header h1 span {
+            color: var(--green-mid);
+        }
+
+        .form-panel-header p {
+            font-size: 13px;
+            color: var(--gray-400);
+            font-weight: 400;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--gray-200);
+            margin: 20px 0;
+        }
+
+        .section-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gray-400);
+            margin-bottom: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            margin-bottom: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            color: var(--ink);
+            background: var(--white);
+            transition: border-color 0.15s;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--green-mid);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* Category toggles */
+        .category-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .cat-toggle {
+            padding: 10px 12px;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: transparent;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-600);
+            text-align: left;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cat-toggle:hover {
+            border-color: var(--green-mid);
+            color: var(--green-mid);
+        }
+
+        .cat-toggle.active {
+            background: var(--green-pale);
+            border-color: var(--green-mid);
+            color: var(--green-mid);
+        }
+
+        .cat-toggle .cat-check {
+            width: 14px;
+            height: 14px;
+            border: 1.5px solid currentColor;
+            border-radius: 3px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+        }
+
+        .cat-toggle.active .cat-check::after {
+            content: '✓';
+        }
+
+        /* Category detail panels */
+        .cat-detail {
+            display: none;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .cat-detail.open {
+            display: block;
+        }
+
+        .cat-detail-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--green-mid);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        /* Slider groups */
+        .slider-group {
+            margin-bottom: 14px;
+        }
+
+        .slider-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            margin-bottom: 6px;
+        }
+
+        .slider-group label span {
+            font-weight: 700;
+            color: var(--green-mid);
+            font-size: 12px;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--green-mid);
+            cursor: pointer;
+        }
+
+        .slider-hint {
+            font-size: 10px;
+            color: var(--gray-400);
+            margin-top: 3px;
+        }
+
+        /* Estimate button */
+        .estimate-btn {
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .estimate-btn:hover {
+            background: var(--green-mid);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(15, 81, 50, 0.2);
+        }
+
+        .estimate-btn:active {
+            transform: translateY(0);
+        }
+
+        /* RESULTS PANEL */
+        .results-panel {
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .results-panel-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gray-400);
+            margin-bottom: 24px;
+            align-self: flex-start;
+        }
+
+        /* REPORT */
+        #report {
+            background: white;
+            width: 100%;
+            max-width: 680px;
+            box-shadow: 0 4px 40px rgba(0, 0, 0, 0.08);
+            border-radius: 4px;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* Report cover */
+        .report-cover {
+            background: var(--green);
+            padding: 48px 52px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .report-cover::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .report-cover::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: 20%;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .report-tag {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.45);
+            margin-bottom: 20px;
+        }
+
+        .report-biz-name {
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .report-biz-meta {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.55);
+            margin-bottom: 32px;
+        }
+
+        .report-total-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.45);
+            margin-bottom: 6px;
+        }
+
+        .report-total-amount {
+            font-size: 44px;
+            font-weight: 900;
+            color: white;
+            letter-spacing: -1px;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .report-total-range {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Report body */
+        .report-body {
+            padding: 44px 52px;
+        }
+
+        .report-section {
+            margin-bottom: 36px;
+        }
+
+        .report-section-title {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--green-mid);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .report-section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--green-soft);
+        }
+
+        /* Summary cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .summary-card {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .summary-card-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--gray-400);
+            margin-bottom: 6px;
+        }
+
+        .summary-card-value {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -0.3px;
+        }
+
+        .summary-card-sub {
+            font-size: 11px;
+            color: var(--gray-400);
+            margin-top: 2px;
+        }
+
+        /* Category breakdown */
+        .breakdown-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .breakdown-item {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            padding: 16px 20px;
+        }
+
+        .breakdown-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .breakdown-item-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .breakdown-item-icon {
+            font-size: 16px;
+        }
+
+        .breakdown-item-amount {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--green-mid);
+        }
+
+        .breakdown-bar-wrap {
+            height: 6px;
+            background: var(--gray-200);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .breakdown-bar {
+            height: 100%;
+            background: var(--green-mid);
+            border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+
+        .breakdown-item-sub {
+            font-size: 11px;
+            color: var(--gray-400);
+            margin-top: 6px;
+        }
+
+        /* Advice box */
+        .advice-box {
+            background: var(--gold-soft);
+            border: 1px solid #fcd34d;
+            border-radius: 10px;
+            padding: 20px 24px;
+        }
+
+        .advice-box-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .advice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .advice-item {
+            font-size: 12px;
+            color: #78350f;
+            line-height: 1.55;
+            display: flex;
+            gap: 8px;
+        }
+
+        .advice-item::before {
+            content: '→';
+            color: #d97706;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+
+        /* Report footer */
+        .report-footer {
+            padding: 18px 52px;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .report-footer-left {
+            font-size: 11px;
+            color: var(--gray-400);
+        }
+
+        .report-footer-right {
+            font-size: 11px;
+            color: var(--gray-400);
+            font-style: italic;
+        }
+
+        /* Empty state */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 80px 40px;
+            color: var(--gray-400);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        .empty-state h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--gray-600);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+            line-height: 1.6;
+            max-width: 320px;
+        }
+
+        /* Download btn */
+        .dl-btn {
+            width: 100%;
+            max-width: 680px;
+            margin-top: 16px;
+            padding: 13px;
+            background: var(--ink);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: none;
+        }
+
+        .dl-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .dl-btn.show {
+            display: block;
+        }
+
+        @media (max-width: 960px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+
+            .form-panel {
+                position: static;
+                height: auto;
+            }
+
+            .results-panel {
+                padding: 24px 16px;
+            }
+
+            .report-cover,
+            .report-body {
+                padding: 28px 24px;
+            }
+
+            .report-footer {
+                padding: 16px 24px;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- FORM PANEL -->
+        <div class="form-panel">
+            <div class="form-panel-header">
+                <h1>Nigerian Startup<br><span>Cost Estimator</span></h1>
+                <p>Answer a few questions. Get a realistic cost breakdown.</p>
+            </div>
+
+            <!-- Business basics -->
+            <div class="section-label">Your Business</div>
+            <div class="form-group">
+                <label>Business Name</label>
+                <input type="text" id="biz-name" placeholder="e.g. Mexuri" oninput="softUpdate()">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Business Type</label>
+                    <select id="biz-type" onchange="softUpdate()">
+                        <option value="service">Service / Freelance</option>
+                        <option value="tech">Tech / SaaS</option>
+                        <option value="ecommerce">Product / E-commerce</option>
+                        <option value="food">Food & Hospitality</option>
+                        <option value="creative">Creative / Agency</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Team Size</label>
+                    <select id="team-size" onchange="applyTeamDefaults()">
+                        <option value="solo">Solo founder</option>
+                        <option value="small">Small (2–5)</option>
+                        <option value="growing">Growing (6+)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Categories -->
+            <div class="section-label">Select Cost Categories</div>
+            <div class="category-grid">
+                <button class="cat-toggle active" data-cat="cac" onclick="toggleCat(this)">
+                    <div class="cat-check"></div>CAC Registration
+                </button>
+                <button class="cat-toggle active" data-cat="web" onclick="toggleCat(this)">
+                    <div class="cat-check"></div>Website & Hosting
+                </button>
+                <button class="cat-toggle active" data-cat="design" onclick="toggleCat(this)">
+                    <div class="cat-check"></div>Design & Branding
+                </button>
+                <button class="cat-toggle active" data-cat="tools" onclick="toggleCat(this)">
+                    <div class="cat-check"></div>Tools & Software
+                </button>
+                <button class="cat-toggle active" data-cat="marketing" onclick="toggleCat(this)">
+                    <div class="cat-check"></div>Marketing & Ads
+                </button>
+                <button class="cat-toggle active" data-cat="legal" onclick="toggleCat(this)">
+                    <div class="cat-check"></div>Legal & Accounting
+                </button>
+                <button class="cat-toggle active" data-cat="staffing" onclick="toggleCat(this)">
+                    <div class="cat-check"></div>Staffing / Freelancers
+                </button>
+                <button class="cat-toggle active" data-cat="office" onclick="toggleCat(this)">
+                    <div class="cat-check"></div>Office / Workspace
+                </button>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- CAC -->
+            <div class="cat-detail open" id="detail-cac">
+                <div class="cat-detail-title">🏛 CAC Registration</div>
+                <div class="slider-group">
+                    <label>Registration Type <span id="cac-type-val">Business Name</span></label>
+                    <select id="cac-type" onchange="updateCACLabel();softUpdate()"
+                        style="width:100%;padding:8px 10px;border:1px solid var(--gray-200);border-radius:7px;font-family:'Montserrat',sans-serif;font-size:12px;outline:none;margin-bottom:4px">
+                        <option value="15000">Business Name — ₦15,000</option>
+                        <option value="50000">Limited Liability (Ltd) — ₦50,000+</option>
+                        <option value="100000">Incorporated Trustees (NGO) — ₦100,000+</option>
+                    </select>
+                    <div class="slider-hint">Includes CAC filing fees. Agent fees may add ₦10,000–₦30,000 extra.</div>
+                </div>
+            </div>
+
+            <!-- Website -->
+            <div class="cat-detail open" id="detail-web">
+                <div class="cat-detail-title">🌐 Website & Hosting</div>
+                <div class="slider-group">
+                    <label>Domain (annual) <span id="web-domain-val">₦15,000</span></label>
+                    <input type="range" id="web-domain" min="5000" max="50000" step="5000" value="15000"
+                        oninput="fmtSlider(this,'web-domain-val');softUpdate()">
+                    <div class="slider-hint">.com.ng is cheaper (~₦5k). .com runs ₦15k–₦25k/yr.</div>
+                </div>
+                <div class="slider-group">
+                    <label>Hosting (annual) <span id="web-host-val">₦60,000</span></label>
+                    <input type="range" id="web-host" min="20000" max="300000" step="10000" value="60000"
+                        oninput="fmtSlider(this,'web-host-val');softUpdate()">
+                    <div class="slider-hint">Shared hosting: ₦20k–₦60k. VPS/cloud: ₦100k–₦300k/yr.</div>
+                </div>
+                <div class="slider-group">
+                    <label>Web Development <span id="web-dev-val">₦200,000</span></label>
+                    <input type="range" id="web-dev" min="0" max="2000000" step="50000" value="200000"
+                        oninput="fmtSlider(this,'web-dev-val');softUpdate()">
+                    <div class="slider-hint">DIY with template: ₦0. Custom build: ₦150k–₦2M+.</div>
+                </div>
+            </div>
+
+            <!-- Design -->
+            <div class="cat-detail open" id="detail-design">
+                <div class="cat-detail-title">🎨 Design & Branding</div>
+                <div class="slider-group">
+                    <label>Logo & Brand Identity <span id="design-logo-val">₦100,000</span></label>
+                    <input type="range" id="design-logo" min="20000" max="500000" step="10000" value="100000"
+                        oninput="fmtSlider(this,'design-logo-val');softUpdate()">
+                    <div class="slider-hint">Freelancer: ₦20k–₦100k. Agency: ₦200k–₦500k+.</div>
+                </div>
+                <div class="slider-group">
+                    <label>Marketing Materials <span id="design-mats-val">₦50,000</span></label>
+                    <input type="range" id="design-mats" min="0" max="300000" step="10000" value="50000"
+                        oninput="fmtSlider(this,'design-mats-val');softUpdate()">
+                    <div class="slider-hint">Social templates, flyers, pitch deck, etc.</div>
+                </div>
+            </div>
+
+            <!-- Tools -->
+            <div class="cat-detail open" id="detail-tools">
+                <div class="cat-detail-title">🛠 Tools & Software (annual)</div>
+                <div class="slider-group">
+                    <label>Productivity & Comms <span id="tools-prod-val">₦60,000</span></label>
+                    <input type="range" id="tools-prod" min="0" max="300000" step="10000" value="60000"
+                        oninput="fmtSlider(this,'tools-prod-val');softUpdate()">
+                    <div class="slider-hint">Slack, Notion, Google Workspace, Zoom, etc.</div>
+                </div>
+                <div class="slider-group">
+                    <label>Industry-specific Tools <span id="tools-spec-val">₦80,000</span></label>
+                    <input type="range" id="tools-spec" min="0" max="500000" step="10000" value="80000"
+                        oninput="fmtSlider(this,'tools-spec-val');softUpdate()">
+                    <div class="slider-hint">Design tools, dev tools, CRM, accounting software, etc.</div>
+                </div>
+            </div>
+
+            <!-- Marketing -->
+            <div class="cat-detail open" id="detail-marketing">
+                <div class="cat-detail-title">📣 Marketing & Ads (monthly × 12)</div>
+                <div class="slider-group">
+                    <label>Social Media Ads / month <span id="mkt-social-val">₦50,000</span></label>
+                    <input type="range" id="mkt-social" min="0" max="500000" step="10000" value="50000"
+                        oninput="fmtSlider(this,'mkt-social-val');softUpdate()">
+                    <div class="slider-hint">Meta/Instagram ads. ₦50k/mo is a decent starter budget.</div>
+                </div>
+                <div class="slider-group">
+                    <label>Content Creation / month <span id="mkt-content-val">₦30,000</span></label>
+                    <input type="range" id="mkt-content" min="0" max="200000" step="5000" value="30000"
+                        oninput="fmtSlider(this,'mkt-content-val');softUpdate()">
+                    <div class="slider-hint">Photographer, videographer, copywriter, etc.</div>
+                </div>
+            </div>
+
+            <!-- Legal -->
+            <div class="cat-detail open" id="detail-legal">
+                <div class="cat-detail-title">⚖️ Legal & Accounting</div>
+                <div class="slider-group">
+                    <label>Lawyer / Legal Fees <span id="legal-lawyer-val">₦100,000</span></label>
+                    <input type="range" id="legal-lawyer" min="0" max="500000" step="10000" value="100000"
+                        oninput="fmtSlider(this,'legal-lawyer-val');softUpdate()">
+                    <div class="slider-hint">Contracts, agreements, compliance. One-time or annual retainer.</div>
+                </div>
+                <div class="slider-group">
+                    <label>Accountant / Bookkeeping <span id="legal-acct-val">₦60,000</span></label>
+                    <input type="range" id="legal-acct" min="0" max="300000" step="10000" value="60000"
+                        oninput="fmtSlider(this,'legal-acct-val');softUpdate()">
+                    <div class="slider-hint">Annual filing + monthly bookkeeping.</div>
+                </div>
+            </div>
+
+            <!-- Staffing -->
+            <div class="cat-detail open" id="detail-staffing">
+                <div class="cat-detail-title">👥 Staffing / Freelancers (annual)</div>
+                <div class="slider-group">
+                    <label>Freelancer Budget / month <span id="staff-fl-val">₦100,000</span></label>
+                    <input type="range" id="staff-fl" min="0" max="1000000" step="25000" value="100000"
+                        oninput="fmtSlider(this,'staff-fl-val');softUpdate()">
+                    <div class="slider-hint">Developers, designers, writers, VAs, etc.</div>
+                </div>
+                <div class="slider-group">
+                    <label>Full-time Staff Salaries / month <span id="staff-ft-val">₦0</span></label>
+                    <input type="range" id="staff-ft" min="0" max="2000000" step="50000" value="0"
+                        oninput="fmtSlider(this,'staff-ft-val');softUpdate()">
+                    <div class="slider-hint">Total monthly payroll. Multiplied by 12 for annual.</div>
+                </div>
+            </div>
+
+            <!-- Office -->
+            <div class="cat-detail open" id="detail-office">
+                <div class="cat-detail-title">🏢 Office / Workspace (annual)</div>
+                <div class="slider-group">
+                    <label>Workspace Type <span id="office-val">₦0</span></label>
+                    <select id="office-type" onchange="updateOfficeLabel();softUpdate()"
+                        style="width:100%;padding:8px 10px;border:1px solid var(--gray-200);border-radius:7px;font-family:'Montserrat',sans-serif;font-size:12px;outline:none;margin-bottom:4px">
+                        <option value="0">Working from home — ₦0</option>
+                        <option value="240000">Co-working space — ~₦20,000/mo</option>
+                        <option value="600000">Shared office — ~₦50,000/mo</option>
+                        <option value="1200000">Private office — ~₦100,000/mo</option>
+                        <option value="3000000">Full office lease — ₦250,000+/mo</option>
+                    </select>
+                    <div class="slider-hint">Lagos/Abuja rates. Port Harcourt typically 20–30% lower.</div>
+                </div>
+            </div>
+
+            <button class="estimate-btn" onclick="calculate()">Calculate My Startup Cost →</button>
+        </div>
+
+        <!-- RESULTS PANEL -->
+        <div class="results-panel">
+            <div class="results-panel-label">Your Estimate</div>
+
+            <div id="report" style="display:none">
+                <!-- Cover -->
+                <div class="report-cover">
+                    <div class="report-tag">Startup Cost Estimate · Nigeria</div>
+                    <div class="report-biz-name" id="rv-biz-name">Business Name</div>
+                    <div class="report-biz-meta" id="rv-biz-meta">Business Type · Team Size</div>
+                    <div class="report-total-label">Estimated First-Year Cost</div>
+                    <div class="report-total-amount" id="rv-total">—</div>
+                    <div class="report-total-range" id="rv-range"></div>
+                </div>
+
+                <!-- Body -->
+                <div class="report-body">
+
+                    <!-- Summary cards -->
+                    <div class="report-section">
+                        <div class="report-section-title">At a Glance</div>
+                        <div class="summary-cards">
+                            <div class="summary-card">
+                                <div class="summary-card-label">One-time costs</div>
+                                <div class="summary-card-value" id="rv-onetime">—</div>
+                                <div class="summary-card-sub">Setup & registration</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-card-label">Monthly recurring</div>
+                                <div class="summary-card-value" id="rv-monthly">—</div>
+                                <div class="summary-card-sub">Per month ongoing</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-card-label">Recommended buffer</div>
+                                <div class="summary-card-value" id="rv-buffer">—</div>
+                                <div class="summary-card-sub">20% emergency reserve</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown -->
+                    <div class="report-section">
+                        <div class="report-section-title">Cost Breakdown</div>
+                        <div class="breakdown-list" id="rv-breakdown"></div>
+                    </div>
+
+                    <!-- Advice -->
+                    <div class="report-section">
+                        <div class="report-section-title">Smart Money Tips</div>
+                        <div class="advice-box">
+                            <div class="advice-box-title">💡 For your business type</div>
+                            <div class="advice-list" id="rv-advice"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Footer -->
+                <div class="report-footer">
+                    <div class="report-footer-left" id="rv-footer">Generated on <span id="rv-date">—</span> · Nigerian
+                        Startup Cost Estimator</div>
+                    <div class="report-footer-right">Estimates only — actual costs may vary</div>
+                </div>
+            </div>
+
+            <!-- Empty state -->
+            <div id="empty-state" class="empty-state">
+                <div class="empty-state-icon">🇳🇬</div>
+                <h3>Your estimate will appear here</h3>
+                <p>Fill in your business details on the left, select your cost categories, adjust the sliders, then hit
+                    Calculate.</p>
+            </div>
+
+            <button class="dl-btn" id="dl-btn" onclick="downloadPDF()">↓ Download Cost Report PDF</button>
+        </div>
+
+    </div>
+
+    <script>
+        // ---- UTILS ----
+        function fmt(n) {
+            const parts = Math.round(n).toString().split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return '₦' + parts.join('.');
+        }
+
+        function fmtSlider(el, labelId) {
+            document.getElementById(labelId).textContent = fmt(el.value);
+        }
+
+        function updateCACLabel() {
+            const sel = document.getElementById('cac-type');
+            document.getElementById('cac-type-val').textContent = sel.options[sel.selectedIndex].text.split('—')[0].trim();
+        }
+
+        function updateOfficeLabel() {
+            const val = document.getElementById('office-type').value;
+            document.getElementById('office-val').textContent = fmt(val);
+        }
+
+        function softUpdate() { /* live update optional — kept light */ }
+
+        // ---- TEAM SIZE DEFAULTS ----
+        const teamDefaults = {
+            solo: {
+                'web-domain': 15000,
+                'web-host': 40000,
+                'web-dev': 150000,
+                'design-logo': 60000,
+                'design-mats': 20000,
+                'tools-prod': 30000,
+                'tools-spec': 40000,
+                'mkt-social': 20000,
+                'mkt-content': 10000,
+                'legal-lawyer': 50000,
+                'legal-acct': 30000,
+                'staff-fl': 50000,
+                'staff-ft': 0,
+            },
+            small: {
+                'web-domain': 15000,
+                'web-host': 80000,
+                'web-dev': 400000,
+                'design-logo': 150000,
+                'design-mats': 80000,
+                'tools-prod': 120000,
+                'tools-spec': 150000,
+                'mkt-social': 80000,
+                'mkt-content': 50000,
+                'legal-lawyer': 150000,
+                'legal-acct': 80000,
+                'staff-fl': 200000,
+                'staff-ft': 300000,
+            },
+            growing: {
+                'web-domain': 25000,
+                'web-host': 200000,
+                'web-dev': 800000,
+                'design-logo': 300000,
+                'design-mats': 150000,
+                'tools-prod': 250000,
+                'tools-spec': 300000,
+                'mkt-social': 200000,
+                'mkt-content': 120000,
+                'legal-lawyer': 300000,
+                'legal-acct': 200000,
+                'staff-fl': 400000,
+                'staff-ft': 1200000,
+            },
+        };
+
+        const officeDefaults = {
+            solo: '0',
+            small: '240000',
+            growing: '600000',
+        };
+
+        const cacDefaults = {
+            solo: '15000',
+            small: '50000',
+            growing: '50000',
+        };
+
+        function applyTeamDefaults() {
+            const size = document.getElementById('team-size').value;
+            const defaults = teamDefaults[size];
+
+            // Apply slider defaults
+            Object.entries(defaults).forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.value = val;
+                const label = document.getElementById(id + '-val');
+                if (label) label.textContent = fmt(val);
+            });
+
+            // Office dropdown
+            const officeEl = document.getElementById('office-type');
+            officeEl.value = officeDefaults[size];
+            updateOfficeLabel();
+
+            // CAC dropdown
+            const cacEl = document.getElementById('cac-type');
+            cacEl.value = cacDefaults[size];
+            updateCACLabel();
+
+            // Flash a subtle indicator
+            const teamSel = document.getElementById('team-size');
+            teamSel.style.borderColor = 'var(--green-mid)';
+            setTimeout(() => teamSel.style.borderColor = '', 1000);
+        }
+
+        function toggleCat(btn) {
+            btn.classList.toggle('active');
+            const cat = btn.dataset.cat;
+            const detail = document.getElementById(`detail-${cat}`);
+            if (detail) detail.classList.toggle('open', btn.classList.contains('active'));
+        }
+
+        function isActive(cat) {
+            return document.querySelector(`[data-cat="${cat}"]`)?.classList.contains('active');
+        }
+
+        function getVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+        // ---- ADVICE ----
+        const adviceMap = {
+            service: [
+                'Register as a Business Name first (₦15k) — upgrade to Ltd later when revenue justifies it.',
+                'Your biggest cost is your own time. Track it from day one.',
+                'Tools like Paprd (invoicing) and Notion (project mgmt) can replace ₦500k/yr of software.',
+            ],
+            tech: [
+                'Use AWS/GCP free tiers and open-source tools to keep infra costs near zero in year one.',
+                'Consider a co-working space — the network is often worth more than the desk.',
+                'Budget 20–30% of development cost for ongoing maintenance and iterations.',
+            ],
+            ecommerce: [
+                'Shopify Nigeria starts at ~₦15k/mo. Factor in payment gateway fees (Paystack: 1.5% per transaction).',
+                'Logistics and last-mile delivery is often the hidden cost — get quotes early.',
+                'Inventory financing: don\'t tie up all your capital in stock before validating demand.',
+            ],
+            food: [
+                'NAFDAC registration is mandatory and can cost ₦50k–₦500k depending on product category.',
+                'Commercial kitchen rental (₦30k–₦80k/mo) is cheaper than setting up your own early on.',
+                'Factor in refrigeration, packaging, and food spoilage (~10–15% of COGS) from the start.',
+            ],
+            creative: [
+                'Your portfolio website is your most important marketing spend — invest in it.',
+                'Retainer clients are worth 3× project clients for cash flow — price your packages accordingly.',
+                'Adobe Creative Cloud (~₦80k/yr) vs Figma + Canva Pro (~₦40k/yr) — compare before committing.',
+            ],
+        };
+
+        // ---- CALCULATE ----
+        function calculate() {
+            const bizName = document.getElementById('biz-name').value.trim() || 'My Startup';
+            const bizType = document.getElementById('biz-type').value;
+            const teamSize = document.getElementById('team-size').value;
+
+            const teamLabel = { solo: 'Solo Founder', small: 'Small Team (2–5)', growing: 'Growing Team (6+)' }[teamSize];
+            const typeLabel = document.getElementById('biz-type').options[document.getElementById('biz-type').selectedIndex].text;
+
+            // Collect costs
+            const items = [];
+
+            if (isActive('cac')) {
+                const v = getVal('cac-type');
+                items.push({ name: 'CAC Registration', icon: '🏛', amount: v, monthly: 0, note: 'One-time government filing fee' });
+            }
+
+            if (isActive('web')) {
+                const domain = getVal('web-domain');
+                const host = getVal('web-host');
+                const dev = getVal('web-dev');
+                items.push({ name: 'Website & Hosting', icon: '🌐', amount: domain + host + dev, monthly: (domain + host) / 12, note: 'Domain + hosting (annual) + development' });
+            }
+
+            if (isActive('design')) {
+                const logo = getVal('design-logo');
+                const mats = getVal('design-mats');
+                items.push({ name: 'Design & Branding', icon: '🎨', amount: logo + mats, monthly: 0, note: 'Logo, identity, marketing materials' });
+            }
+
+            if (isActive('tools')) {
+                const prod = getVal('tools-prod');
+                const spec = getVal('tools-spec');
+                items.push({ name: 'Tools & Software', icon: '🛠', amount: prod + spec, monthly: (prod + spec) / 12, note: 'Annual subscriptions for productivity + industry tools' });
+            }
+
+            if (isActive('marketing')) {
+                const social = getVal('mkt-social') * 12;
+                const content = getVal('mkt-content') * 12;
+                items.push({ name: 'Marketing & Ads', icon: '📣', amount: social + content, monthly: (social + content) / 12, note: 'Social ads + content creation (annualised)' });
+            }
+
+            if (isActive('legal')) {
+                const lawyer = getVal('legal-lawyer');
+                const acct = getVal('legal-acct');
+                items.push({ name: 'Legal & Accounting', icon: '⚖️', amount: lawyer + acct, monthly: acct / 12, note: 'Legal fees + annual accounting/bookkeeping' });
+            }
+
+            if (isActive('staffing')) {
+                const fl = getVal('staff-fl') * 12;
+                const ft = getVal('staff-ft') * 12;
+                items.push({ name: 'Staffing / Freelancers', icon: '👥', amount: fl + ft, monthly: (fl + ft) / 12, note: 'Freelancers + full-time payroll (annualised)' });
+            }
+
+            if (isActive('office')) {
+                const v = getVal('office-type');
+                items.push({ name: 'Office / Workspace', icon: '🏢', amount: v, monthly: v / 12, note: 'Annual workspace cost' });
+            }
+
+            const total = items.reduce((s, i) => s + i.amount, 0);
+            const monthly = items.reduce((s, i) => s + i.monthly, 0);
+            const onetime = total - (monthly * 12);
+            const buffer = total * 0.20;
+            const grandTotal = total + buffer;
+
+            // Render cover
+            document.getElementById('rv-biz-name').textContent = bizName;
+            document.getElementById('rv-biz-meta').textContent = `${typeLabel} · ${teamLabel}`;
+            document.getElementById('rv-total').textContent = fmt(grandTotal);
+            document.getElementById('rv-range').textContent = `Base estimate: ${fmt(total)} + 20% buffer: ${fmt(buffer)}`;
+
+            // Summary cards
+            document.getElementById('rv-onetime').textContent = fmt(Math.max(0, onetime));
+            document.getElementById('rv-monthly').textContent = fmt(monthly);
+            document.getElementById('rv-buffer').textContent = fmt(buffer);
+
+            // Breakdown
+            const maxAmt = Math.max(...items.map(i => i.amount), 1);
+            document.getElementById('rv-breakdown').innerHTML = items.length
+                ? items.sort((a, b) => b.amount - a.amount).map(item => `
+        <div class="breakdown-item">
+          <div class="breakdown-item-top">
+            <div class="breakdown-item-name">
+              <span class="breakdown-item-icon">${item.icon}</span>
+              ${item.name}
+            </div>
+            <div class="breakdown-item-amount">${fmt(item.amount)}</div>
+          </div>
+          <div class="breakdown-bar-wrap">
+            <div class="breakdown-bar" style="width:${(item.amount / maxAmt * 100).toFixed(1)}%"></div>
+          </div>
+          <div class="breakdown-item-sub">${item.note}</div>
+        </div>`).join('')
+                : '<div style="font-size:13px;color:#9A9A9A;font-style:italic">No categories selected.</div>';
+
+            // Advice
+            const tips = adviceMap[bizType] || adviceMap['service'];
+            document.getElementById('rv-advice').innerHTML = tips.map(t =>
+                `<div class="advice-item">${t}</div>`).join('');
+
+            // Date
+            const today = new Date();
+            document.getElementById('rv-date').textContent = today.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });
+
+            // Show report
+            document.getElementById('report').style.display = 'block';
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('dl-btn').classList.add('show');
+
+            document.getElementById('report').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ---- PDF ----
+        function downloadPDF() {
+            const name = document.getElementById('biz-name').value.trim() || 'Startup';
+            const opt = {
+                margin: [0, 0, 0, 0],
+                filename: `${name.replace(/\s+/g, '-')}-Cost-Estimate.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(document.getElementById('report')).save();
+        }
+
+        // Init slider labels + apply team defaults
+        window.onload = () => {
+            applyTeamDefaults();
+        };
+    </script>
+</body>
+
+</html>
